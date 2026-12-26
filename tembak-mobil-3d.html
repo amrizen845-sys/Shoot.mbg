@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tembak Mobil 3D</title>
+<meta name="claude:search" content="Game arcade tembak sasaran 3D. Pemain menembak mobil kartun yang melaju di tiga jalur jalan dalam 60 detik, dengan peluru terbatas.">
+<style>
+:root{color-scheme:light dark;--p:#fff;--t:#17324d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--p:#17324d;--t:#fff}}
+:root[data-theme=dark]{--p:#17324d;--t:#fff}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd3ee;color:var(--t);font-family:system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;touch-action:none;cursor:crosshair}
+#h,#r{position:fixed;left:10px;right:10px;max-width:460px;margin:auto;background:var(--p);color:var(--t);border:2px solid var(--t);border-radius:12px;padding:12px;text-align:center;font:700 16px system-ui}
+#h{top:calc(10px + env(safe-area-inset-top,0px))}
+#r{left:auto;right:12px;margin:0;width:120px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#f{position:fixed;right:22px;bottom:calc(80px + env(safe-area-inset-bottom,0px));width:100px;height:100px;border-radius:50%;border:3px solid #fff;background:#d62828;color:#fff;font:800 18px system-ui}
+#d{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,56px);grid-auto-rows:56px}
+#d button{border-radius:10px;border:2px solid var(--t);background:var(--p);color:var(--t);font-size:20px;touch-action:none}
+#x{position:fixed;width:44px;height:44px;margin:-24px;border:3px solid #d62828;border-radius:50%;pointer-events:none;font:32px/42px system-ui;text-align:center;color:#d62828}
+</style></head><body>
+<div id="h"></div><div id="x">+</div><button id="f">Tembak</button><div id="d"><button data-d="0,-1" style="grid-area:1/2" aria-label="Atas">▲</button><button data-d="-1,0" style="grid-area:2/1" aria-label="Kiri">◀</button><button data-d="1,0" style="grid-area:2/3" aria-label="Kanan">▶</button><button data-d="0,1" style="grid-area:3/2" aria-label="Bawah">▼</button></div><button id="r">Isi peluru</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,$=i=>document.getElementById(i),rnd=(a,b)=>a+Math.random()*(b-a);
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
+const S=new T.Scene();S.background=new T.Color(0x9fd3ee);
+const C=new T.PerspectiveCamera(60,1,.1,300);C.position.set(0,14,24);C.lookAt(0,0,-4);
+function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}addEventListener('resize',size);size();
+S.add(new T.HemisphereLight(0xffffff,0x446633,1));
+function mesh(g,c,x,y,z,p=S){const m=new T.Mesh(g,new T.MeshLambertMaterial({color:c}));m.position.set(x,y,z);p.add(m);return m}
+mesh(new T.BoxGeometry(300,1,200),0x5fa04e,0,-.5,-60);
+for(let i=0;i<60;i++){const x=rnd(-60,60),z=rnd(-70,-8);mesh(new T.CylinderGeometry(.3,.4,2),0x6b4a2f,x,1,z);mesh(new T.ConeGeometry(2,5,8),0x2f6b3a,x,4,z)}
+for(const z of[2,-5,-12]){mesh(new T.BoxGeometry(300,.1,4.5),0x44474c,0,.02,z);for(let x=-40;x<40;x+=4)mesh(new T.BoxGeometry(1.6,.05,.2),0xffffff,x,.1,z)}
+const tc=document.createElement('canvas');tc.width=256;tc.height=128;const x2=tc.getContext('2d');x2.fillStyle='#fff';x2.fillRect(0,0,256,128);x2.fillStyle='#0a5c36';x2.font='bold 80px system-ui';x2.textAlign='center';x2.fillText('MBG',128,92);
+const tex=new T.CanvasTexture(tc);
+function boks(z){const g=new T.Group();mesh(new T.BoxGeometry(3.4,2.4,2.2),0xffffff,-.6,2,0,g);mesh(new T.BoxGeometry(1.4,1.8,2.2),0x1f9d55,1.85,1.6,0,g);mesh(new T.BoxGeometry(.6,.7,2.25),0x9cc3d5,2.25,2,0,g);
+for(const s of[1,-1]){const p=new T.Mesh(new T.PlaneGeometry(3.2,1.6),new T.MeshBasicMaterial({map:tex}));p.position.set(-.6,2,1.12*s);p.rotation.y=s>0?0:Math.PI;g.add(p)}
+for(const x of[-1.6,1.7])for(const a of[-1.1,1.1])mesh(new T.CylinderGeometry(.55,.55,.4,16).rotateX(Math.PI/2),0x181818,x,.6,a,g);S.add(g);g.z=z;g.mbg=true;return g}
+function mobil(z){const g=new T.Group(),c=[0xe63946,0xffb703,0x7b2cbf,0x1d70b8,0xf4f4f4][Math.random()*5|0];
+mesh(new T.BoxGeometry(4,1.1,2.2),c,0,1.1,0,g);mesh(new T.BoxGeometry(2.1,.9,2),0x9cc3d5,-.3,2.1,0,g);mesh(new T.BoxGeometry(2.2,.15,2.1),c,-.3,2.6,0,g);
+for(const x of[-1.3,1.3])for(const a of[-1.1,1.1])mesh(new T.CylinderGeometry(.55,.55,.4,16).rotateX(Math.PI/2),0x181818,x,.6,a,g);S.add(g);g.z=z;return g}
+const cars=[2,-5,-12,2,-5].map((z,i)=>{const m=(i==1||i==3?boks:mobil)(z);spawn(m,true,i);return m});
+function spawn(m,awal,i){const s=m.z==-5?-1:1,half=Math.tan(Math.PI/6)*30*C.aspect+4;m.vx=s*rnd(4,10);m.hancur=0;m.half=half;m.position.set(awal?rnd(-half,half):-s*(half+rnd(0,8)),0,m.z);m.rotation.set(0,s>0?0:Math.PI,0);m.scale.setScalar(1)}
+let skor=0,peluru=6,waktu=60,ac;
+function bunyi(f,d){ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(40,t+d);g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+const ray=new T.Raycaster();
+let ax=innerWidth/2,ay=innerHeight*.4,gx=0,gy=0;
+document.querySelectorAll('#d button').forEach(b=>{const[x,y]=b.dataset.d.split(',').map(Number);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);if(x)gx=x;else gy=y};b.onpointerup=b.onpointercancel=()=>{if(x)gx=0;else gy=0}});
+$('f').onpointerdown=()=>tembak(ax,ay);
+R.domElement.onpointerdown=e=>{ax=e.clientX;ay=e.clientY;tembak(ax,ay)};
+function tembak(px,py){if(waktu<=0||peluru<=0)return;peluru--;bunyi(220,.15);
+ray.setFromCamera({x:px/innerWidth*2-1,y:1-py/innerHeight*2},C);S.updateMatrixWorld();
+const h=ray.intersectObjects(cars,true)[0];if(h){let o=h.object;while(!cars.includes(o))o=o.parent;if(!o.hancur){if(o.mbg){o.hancur=.01;skor+=Math.round(Math.abs(o.vx))*5;bunyi(900,.2)}else{skor-=10;bunyi(90,.4)}}}};
+$('r').onclick=()=>{if(waktu<=0){skor=0;waktu=60;cars.forEach(m=>spawn(m))}peluru=6};
+let last=performance.now();
+function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;waktu=Math.max(0,waktu-dt);
+for(const m of cars){if(m.hancur){m.hancur+=dt;m.position.y=Math.sin(m.hancur*4)*3;m.rotation.x+=9*dt;m.scale.setScalar(Math.max(.1,1-m.hancur));if(m.hancur>.75)spawn(m)}
+else{m.position.x+=m.vx*dt;if(m.position.x*Math.sign(m.vx)>m.half+1)spawn(m)}}
+$('h').textContent='Skor '+skor+' | Sasaran: MBG'+' | Peluru '+peluru+' | '+Math.ceil(waktu)+' dtk'+(waktu<=0?' | Selesai!':peluru?'':' | Isi peluru!');
+ax=Math.max(0,Math.min(innerWidth,ax+gx*300*dt));ay=Math.max(0,Math.min(innerHeight,ay+gy*300*dt));$('x').style.left=ax+'px';$('x').style.top=ay+'px';
+$('r').textContent=waktu<=0?'Main lagi':'Isi peluru';
+R.render(S,C);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>
